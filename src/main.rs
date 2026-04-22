@@ -49,7 +49,12 @@ async fn main() {
             Ok::<_, warp::Rejection>(reply)
         });
 
-    let routes = post_click.or(get_clicks);
+    let cors = warp::cors()
+        .allow_any_origin()
+        .allow_headers(vec!["content-type"])
+        .allow_methods(vec!["GET", "POST"]);
+
+    let routes = post_click.or(get_clicks).with(cors);
 
     // Run the server and wait for either it to finish or a ctrl+c signal
     let (_addr, server) = warp::serve(routes).bind_with_graceful_shutdown(
